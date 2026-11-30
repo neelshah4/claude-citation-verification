@@ -10,7 +10,7 @@ description: >-
   consults with cited evidence and any response where a specific study is named. No separate output unless
   verification fails or the user requests an audit. Never fabricate a citation; if unverifiable, mark
   [CITATION NEEDED].
-lastReviewed: 2026-11-16
+lastReviewed: 2026-11-30
 ---
 # Citation Verification
 
@@ -161,10 +161,9 @@ full text"; never fabricate page numbers or section references.
 
 ## Execution Mode: Dispatch vs. Inline
 
-If the `Agent`/`Task` tool is available, dispatch the `citation-verifier` subagent (`this plugin's `agents/` directory` for
-Claude Code, `.claude/agents/` for Cowork), requiring tool-call evidence for every VERIFIED identifier and
-spot-checking at least 30% independently (see Multi-Agent guardrails below). If the tool is unavailable, run the workflow
-inline, unchanged.
+When the `Agent`/`Task` tool is available, dispatch the `citation-verifier` subagent (`this plugin's `agents/` directory` for
+Claude Code, `.claude/agents/` for Cowork); the dispatch is required, and the loop that wrote the text does not verify it. Require tool-call evidence for every VERIFIED identifier and
+spot-check at least 30% independently (see Multi-Agent guardrails below). When the Agent tool is NOT available on this surface (no Agent tool exists), run the workflow inline, unchanged, and say in the output that the verification ran inline.
 
 ## Multi-Agent Citation Workflows
 

@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.11.30] - 2026-11-30
+
+### Changed
+- Execution mode: when the `Agent`/`Task` tool is available, dispatching the `citation-verifier` subagent is required, so the loop that wrote the text does not verify it. Verification runs inline only on a surface with no Agent tool, and the output then says it ran inline. Before this release the dispatch was conditional but not stated as required.
+- The bundled `fabrication-audit` skill carries the matching change, synced from the standalone repo.
+
 ## [2026.11.27.1] - 2026-11-27
 
 ### Changed
