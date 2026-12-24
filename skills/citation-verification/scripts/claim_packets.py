@@ -158,6 +158,8 @@ def fetch_pmc_excerpt(pmc: str) -> str | None:
 # ------------------------------------------------------------------ text and numbers
 
 _ID_STRIP = [
+    # "(Wolf, Pediatr Crit Care Med 2011, PMID 123)": the year belongs to the citation, not to the claim
+    re.compile(r"[(\[]\s*[A-Z][^()\[\]\d]{1,120}?(?:19|20)\d{2}[a-z]?\s*[,;.]?\s*(?:PMID|PMCID|PMC|doi|https?:)[^()\[\]]*[)\]]"),
     re.compile(r"\bPMID:?\s*\d{4,9}\b", re.I),
     re.compile(r"\bPMC\d+\b", re.I),
     re.compile(r"\bNCT\d{8}\b", re.I),

@@ -5,6 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.12.23] - 2026-12-23
+
+### Fixed
+- `verify_citations.py`: a DOI whose brackets are encoded in a link (`%28`, `%29`) is looked up in its registry form. Before this, real papers with such a DOI came back `NOT-FOUND`.
+- `verify_citations.py`: quoted wording near an identifier is no longer taken for the paper's title, which had produced a false `WRONG-ID`. When the title cannot be settled but author and year match, the status is `NEEDS-REVIEW`.
+- `verify_citations.py`: in a reference list, the publication year is read from the journal and volume segment, so a year inside the title no longer counts as the cited year. The cited journal is read from the same segment and compared.
+- `claim_packets.py`: the year inside a parenthetical citation no longer counts as a number the claim asserts.
+
+### Changed
+- Year rule: the cited year must equal the print or the online year on the record. The old allowance of one year either way let wrong years pass. `verify_citations.py` itself still reports a year mismatch only above one year, so compare a one-year difference with the record by hand.
+
+### Added
+- Two verifier cases (65 in total) and `evals/test_verify_text.py`, ten offline tests of what the script reads from running text.
+
 ## [2026.11.30] - 2026-11-30
 
 ### Changed

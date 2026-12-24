@@ -228,7 +228,7 @@ Pass `scriptsDir` or `logRoot` in the workflow arguments to override either vari
 
 ```bash
 python3 skills/citation-verification/evals/grade_claims.py          # claim-support gates, no network
-python3 skills/citation-verification/evals/grade.py --split test    # 63-case verifier bank, needs network
+python3 skills/citation-verification/evals/grade.py --split test    # 65-case verifier bank, needs network
 cd hooks/tests && python3 -m unittest test_citation_ledger_check     # hook, no network
 ```
 
@@ -284,7 +284,7 @@ cd hooks/tests && python3 -m unittest test_citation_ledger_check     # hook, no 
 
 ## Version
 
-`2026.11.30`, the date of the latest release. Calendar versioning, because the skill is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
+`2026.12.23`, the date of the latest release. Calendar versioning, because the skill is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 

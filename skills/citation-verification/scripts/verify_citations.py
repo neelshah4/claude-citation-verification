@@ -361,6 +361,31 @@ def _paren_spans(ctx: str) -> list[tuple[int, int]]:
     return out
 
 
+RE_REF_VOL = re.compile(r"((?:19|20)\d{2})[a-z]?(?:\s+[A-Z][a-z]{2}(?:\s+\d{1,2})?(?:\s*-\s*[A-Z][a-z]{2})?)?\s*;\s*\d")
+
+
+def _ref_volume_year(ctx: str, start: int) -> tuple[int, str | None] | None:
+    """Year and cited journal of a reference-list line, read from the journal-volume segment ("J Abbrev. 2024;70(2)").
+
+    Returns None when the line has no year-semicolon-volume segment (the caller then keeps first-year behaviour)."""
+    m = RE_REF_VOL.search(ctx, start)
+    if not m:
+        return None
+    year = int(m.group(1))
+    pre = ctx[start:m.start()].rstrip()
+    pre = pre[:-1].rstrip() if pre.endswith(".") else pre
+    frags = re.split(r"\.\s+", pre)
+    j = frags[-1].strip() if frags else ""
+    k = len(frags) - 1
+    while j and len(frags[k].strip()) <= 5 and k > 0 and len(frags[k - 1].strip()) <= 12 and frags[k - 1].strip()[:1].isupper():
+        k -= 1  # dotted abbreviation: "N. Engl. J. Med."
+        j = frags[k].strip() + ". " + j
+    j = j.strip(" .,;:")
+    if not j or len(j) > 70 or len(j.split()) > 8 or not j[0].isupper():
+        return year, None
+    return year, j
+
+
 def attach_cited(ctx: str, spans: list[tuple[int, int]]) -> list[dict]:
     """Parsed cited{} for each identifier span (context coordinates), attached only inside the same sentence.
 
@@ -371,8 +396,16 @@ def attach_cited(ctx: str, spans: list[tuple[int, int]]) -> list[dict]:
     base: dict = {}
     if ent and _valid_surname(ent.group(1)):
         ym = RE_YEAR_ANY.search(ctx, ent.end())
-        if ym:
+        vm = _ref_volume_year(ctx, ent.end())
+        if vm:
+            # reference list: the year that follows the journal title ("ASAIO J. 2024;70(2)"), not one inside the title
+            base = {"first_author": ent.group(1), "year": vm[0]}
+            if vm[1]:
+                base["journal"] = vm[1]
+        elif ym:
             base = {"first_author": ent.group(1), "year": int(ym.group(1))}
+    if base:
+        base["entry_line"] = True
     groups = [] if base else _author_groups(ctx)
     paren = _paren_spans(ctx)
     for k, (a, b) in enumerate(spans):
@@ -404,10 +437,12 @@ def attach_cited(ctx: str, spans: list[tuple[int, int]]) -> list[dict]:
                 pick = after[0]
         if pick:
             res[k] = dict(pick[2])
-    quoted = RE_QUOTED.findall(ctx)
-    if len(quoted) == 1 and len(quoted[0].split()) >= 5:
-        for r in res:
-            r["title"] = quoted[0].strip()
+    quoted = list(RE_QUOTED.finditer(ctx))
+    if len(quoted) == 1 and len(quoted[0].group(1).split()) >= 5 and "**" not in quoted[0].group(1):
+        q = quoted[0]
+        for r, (a, _b) in zip(res, spans):
+            if not q.start() < a < q.end():  # a quotation that contains the identifier is not that paper's title
+                r["title"] = q.group(1).strip()
     for r in res:
         if r:
             r["source"] = "parsed"
@@ -445,8 +480,10 @@ def extract_identifiers(text: str) -> list[dict]:
             add("PMID", str(int(m.group(1))), m.group(0), m.start(), m.end())
     for m in RE_DOI.finditer(text):
         d = clean_trailing(m.group(1))
+        # a link writes the brackets of an Elsevier or Wiley DOI as %28 and %29; the registry holds the plain form
+        ident = clean_trailing(urllib.parse.unquote(d)) if "%" in d else d
         if len(d) > 8 and "/" in d:
-            add("DOI", d.lower(), d, m.start(1), m.start(1) + len(d))
+            add("DOI", ident.lower(), d, m.start(1), m.start(1) + len(d))
     for m in RE_PMC.finditer(text):
         add("PMC", m.group(1), m.group(1), m.start(), m.end())
     for rx in (RE_ARXIV_NEW, RE_ARXIV_URL, RE_ARXIV_OLD):
@@ -954,6 +991,15 @@ def evaluate(resolved: dict, cited: dict | None, context: str | None = None, acc
             ctx_title = True  # a quoted fragment parsed from text never outranks the full title in the context
             t_state = None
             out["sim"] = round(cov, 3)
+    if t_state == "bad" and c.get("source") == "parsed" and not c.get("entry_line"):
+        # words quoted in running text may be anything (a finding, wording to use): with author and year present, compare those
+        if c.get("first_author") and c.get("year"):
+            t_state = None
+            out["sim"] = None
+        elif context and context_author_year(mb, context):
+            out.update(status="NEEDS-REVIEW", reason="author-year-only",
+                       note="the quoted words are not the record's title; author and year appear in the sentence")
+            return out
     if t_state == "bad":
         out.update(status="WRONG-ID", reason="title-mismatch",
                    note=f"cited title does not match the resolved record (similarity {out['sim']})")

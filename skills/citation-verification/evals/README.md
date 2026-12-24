@@ -1,6 +1,6 @@
 # citation-verification eval bank
 
-`cases.jsonl` holds 63 seeded-defect cases (43 `--ids` cases, 20 `--text` cases) for `scripts/verify_citations.py`. `grade.py` runs the script on each case and scores the returned status.
+`cases.jsonl` holds 65 seeded-defect cases (43 `--ids` cases, 22 `--text` cases) for `scripts/verify_citations.py`. `grade.py` runs the script on each case and scores the returned status.
 
 ## Run
 

@@ -120,7 +120,7 @@ State the extraction pattern alongside any verification count so the denominator
 |-------|-----------|
 | **Title** | Minor capitalization differences OK; substantive word changes = wrong paper |
 | **First author** | Must match exactly |
-| **Year** | ±1 year allowed (preprint → publication lag) |
+| **Year** | Must equal the print or the online year on the record; print the journal-issue year when they differ |
 | **Journal/Conference** | Must match (abbreviated or full name both acceptable) |
 | **PMID** | Verified via PubMed MCP tool call, never from memory |
 | **DOI** | If provided, must resolve to the correct paper |
